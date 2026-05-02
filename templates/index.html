@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SQLite ToDoアプリ</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <main class="app">
+        <header class="app-header">
+            <p class="eyebrow">SQLite + Flask</p>
+            <h1>ToDoアプリ</h1>
+        </header>
+
+        <section class="card">
+            <form action="{{ url_for('add_task') }}" method="post">
+                <div class="form-row">
+                    <input type="text" name="name" placeholder="新しいタスクを入力" required>
+                    <button type="submit" class="btn btn-primary">追加</button>
+                </div>
+            </form>
+        </section>
+
+        <section class="card">
+            <form action="{{ url_for('index') }}" method="get">
+                <div class="form-row">
+                    <input type="text" name="q" value="{{ keyword }}" placeholder="検索キーワード">
+                    <button type="submit" class="btn btn-secondary">検索</button>
+                    {% if keyword %}
+                        <a href="{{ url_for('index') }}" class="btn btn-ghost">クリア</a>
+                    {% endif %}
+                </div>
+            </form>
+        </section>
+
+        <section class="card task-card">
+            <div class="section-title">
+                {% if keyword %}
+                    <h2>検索結果: {{ keyword }}</h2>
+                {% else %}
+                    <h2>タスク一覧</h2>
+                {% endif %}
+                <span>{{ tasks|length }}件</span>
+            </div>
+
+            {% if tasks %}
+                <div class="table-wrap">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>状態</th>
+                                <th>タスク名</th>
+                                <th>操作</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for task in tasks %}
+                                <tr class="{% if task.completed %}is-completed{% endif %}">
+                                    <td data-label="ID">{{ task.id }}</td>
+                                    <td data-label="状態">
+                                        {% if task.completed %}
+                                            <span class="status status-done">完了</span>
+                                        {% else %}
+                                            <span class="status status-open">未完了</span>
+                                        {% endif %}
+                                    </td>
+                                    <td data-label="タスク名">
+                                        <span class="task-name {% if task.completed %}completed{% endif %}">
+                                            {{ task.name }}
+                                        </span>
+                                    </td>
+                                    <td data-label="操作">
+                                        <div class="actions">
+                                            {% if not task.completed %}
+                                                <form action="{{ url_for('complete_task', task_id=task.id) }}" method="post">
+                                                    <button type="submit" class="btn btn-complete">完了</button>
+                                                </form>
+                                            {% endif %}
+                                            <form action="{{ url_for('delete_task', task_id=task.id) }}" method="post">
+                                                <button type="submit" class="btn btn-delete">削除</button>
+                                            </form>
+                                        </div>
+                                    </td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            {% else %}
+                <p class="empty">表示するタスクはありません。</p>
+            {% endif %}
+        </section>
+    </main>
+</body>
+</html>
